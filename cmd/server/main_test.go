@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func setupEnvironment(t *testing.T, values map[string]string) {
+func setupEnv(t *testing.T, values map[string]string) {
 	t.Helper()
 	t.Chdir(t.TempDir())
 	for _, item := range os.Environ() {
@@ -17,38 +17,42 @@ func setupEnvironment(t *testing.T, values map[string]string) {
 			t.Setenv(key, "")
 		}
 	}
-	for key, value := range values {
-		t.Setenv(key, value)
+	for k, v := range values {
+		t.Setenv(k, v)
 	}
 }
-func TestRunServerRejectsInvalidConfig(t *testing.T) {
-	setupEnvironment(t, map[string]string{"RAGENT_HTTP_ADDR": "bad"})
-	if err := runServer(context.Background()); err == nil {
-		t.Fatal("invalid listener address accepted")
+
+func TestRunRejectsInvalidAddr(t *testing.T) {
+	setupEnv(t, map[string]string{"RAGENT_HTTP_ADDR": "bad"})
+	if err := run(context.Background(), "configs", "", false, ""); err == nil {
+		t.Fatal("expected invalid address error")
 	}
 }
-func TestRunServerReportsBindFailure(t *testing.T) {
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+
+func TestRunReportsBindFailure(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer listener.Close()
-	setupEnvironment(t, map[string]string{"RAGENT_HTTP_ADDR": listener.Addr().String()})
-	if err := runServer(context.Background()); err == nil {
-		t.Fatal("expected occupied address error")
+	defer ln.Close()
+	setupEnv(t, map[string]string{"RAGENT_HTTP_ADDR": ln.Addr().String()})
+	if err := run(context.Background(), "configs", "", false, ""); err == nil {
+		t.Fatal("expected bind failure on occupied port")
 	}
 }
-func TestRunServerCleanShutdown(t *testing.T) {
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+
+func TestRunCleanShutdown(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
-	address := listener.Addr().String()
-	_ = listener.Close()
-	setupEnvironment(t, map[string]string{"RAGENT_HTTP_ADDR": address})
+	addr := ln.Addr().String()
+	_ = ln.Close()
+
+	setupEnv(t, map[string]string{"RAGENT_HTTP_ADDR": addr})
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := runServer(ctx); err != nil {
-		t.Fatal(err)
+	if err := run(ctx, "configs", "", false, ""); err != nil {
+		t.Fatalf("clean shutdown failed: %v", err)
 	}
 }

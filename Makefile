@@ -1,55 +1,30 @@
 GO ?= go
-export GOTOOLCHAIN := local
-export GOCACHE := $(CURDIR)/.cache/go-build
-export GOMODCACHE := $(CURDIR)/.cache/go-mod
 
-.PHONY: run test vet build fmt modelcheck verify-modules smoke agentcheck
+.PHONY: run migrate db-up db-down test vet build fmt tidy
+
 run:
 	$(GO) run ./cmd/server
 
+migrate:
+	$(GO) run ./cmd/server -migrate
+
+db-up:
+	docker compose -f deploy/compose.yaml up -d
+
+db-down:
+	docker compose -f deploy/compose.yaml down
+
 test:
-	$(GO) test -race -timeout=45s -coverprofile=coverage.out ./...
+	$(GO) test -race -timeout=45s ./...
 
 vet:
 	$(GO) vet ./...
 
 build:
-	$(GO) build -o bin/ ./cmd/...
+	$(GO) build -o bin/ragent-server ./cmd/server
 
 fmt:
 	$(GO) fmt ./...
 
-modelcheck:
-	$(GO) run ./cmd/modelcheck
-
-verify-modules:
-	$(GO) mod verify
-
-smoke: build
-	python3 scripts/smoke.py
-
-agentcheck:
-	$(GO) run ./cmd/agentcheck
-
-.PHONY: db-up db-stop migrate migrate-status dbcheck
-db-up:
-	$(GO) run ./cmd/dbdev -command up
-
-db-stop:
-	$(GO) run ./cmd/dbdev -command stop
-
-migrate:
-	$(GO) run ./cmd/migrate -command up
-
-migrate-status:
-	$(GO) run ./cmd/migrate -command status
-
-dbcheck:
-	$(GO) run ./cmd/dbcheck
-
-.PHONY: user-create auth-smoke
-user-create:
-	$(GO) run ./cmd/usercreate -username "$(USERNAME)"
-
-auth-smoke: build
-	python3 scripts/auth_smoke.py
+tidy:
+	$(GO) mod tidy

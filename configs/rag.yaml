@@ -1,0 +1,8 @@
+# RAG 检索引擎配置
+vector_type: pg
+default_top_k: 10
+recall_budget: 20
+rrf_k: 20
+rerank_candidate_limit: 40
+min_rerank_score: 0.2
+channel_timeout: 15s

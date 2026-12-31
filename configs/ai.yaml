@@ -1,0 +1,6 @@
+# 模型与 AI 基础设施配置（API Key 仅通过 RAGENT_MODEL_API_KEY 注入）
+base_url: ""
+name: ""
+timeout: 20s
+max_completion_tokens: 512
+first_token_timeout: 15s
