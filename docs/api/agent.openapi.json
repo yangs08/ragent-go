@@ -62,7 +62,7 @@
       "get": {
         "operationId": "chat",
         "summary": "发起聊天；无 conversationId 时自动创建会话",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "x-delivery-stage": "07",
         "responses": {
           "200": {
@@ -109,7 +109,7 @@
       "post": {
         "operationId": "stop",
         "summary": "停止当前用户的任务",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "x-delivery-stage": "07",
         "responses": {
           "200": {
@@ -351,7 +351,7 @@
       "get": {
         "operationId": "agentMeta",
         "summary": "返回实际引擎能力，不暴露密钥",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "x-delivery-stage": "07",
         "responses": {
           "200": {
